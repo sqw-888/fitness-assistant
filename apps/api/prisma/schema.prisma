@@ -1,0 +1,200 @@
+// 知身 · 数据模型(PostgreSQL 为唯一事实来源)
+// 注意:为保证同一份 schema 可同步生成 SQLite 本地开发版本,这里不使用 enum / 数组 / Json 类型,
+// 枚举以 String 存储并在应用层校验,数组以 JSON 字符串存储。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String?   @unique
+  phone          String?   @unique
+  passwordHash   String
+  displayName    String?
+  consentAt      DateTime?
+  consentVersion String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  profile         UserProfile?
+  periodLogs      PeriodLog[]
+  symptomLogs     SymptomLog[]
+  recommendations DailyRecommendation[]
+  workoutLogs     WorkoutLog[]
+  insight         Insight?
+}
+
+model UserProfile {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cycleLength           Int       @default(28)
+  periodLength          Int       @default(5)
+  lastPeriodStart       DateTime
+  goal                  String
+  fitnessLevel          String
+  trainingSetting       String
+  healthConditions      String?
+  onboardingCompletedAt DateTime?
+  manualCorrectionAt    DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model PeriodLog {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startDate DateTime
+  endDate   DateTime?
+  flow      String?
+  note      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, startDate])
+}
+
+model SymptomLog {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime
+  energy       String?
+  mood         String?
+  painLevel    Int?
+  sleepQuality Int?
+  symptoms     String?
+  note         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model Exercise {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  muscleGroup      String
+  category         String
+  equipment        String
+  difficulty       Int
+  intensity        Int
+  impact           Int
+  isTimed          Boolean  @default(false)
+  phaseSuitability String
+  instructions     String
+  cautions         String?
+  createdAt        DateTime @default(now())
+
+  templateItems WorkoutTemplateExercise[]
+}
+
+model WorkoutTemplate {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  goal        String
+  level       String
+  setting     String
+  phase       String
+  variant     Int      @default(0)
+  focus       String
+  intensity   Int
+  durationMin Int
+  description String?
+  createdAt   DateTime @default(now())
+
+  exercises       WorkoutTemplateExercise[]
+  recommendations DailyRecommendation[]
+
+  @@unique([goal, level, setting, phase, variant])
+  @@index([goal, level, setting, phase])
+}
+
+model WorkoutTemplateExercise {
+  id          String          @id @default(cuid())
+  templateId  String
+  template    WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  exerciseId  String
+  exercise    Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  order       Int
+  sets        Int?
+  reps        String?
+  durationSec Int?
+  restSec     Int?
+  note        String?
+
+  @@index([templateId])
+}
+
+model DailyRecommendation {
+  id                 String          @id @default(cuid())
+  userId             String
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date               DateTime
+  phase              String
+  cycleDay           Int
+  templateId         String
+  template           WorkoutTemplate @relation(fields: [templateId], references: [id])
+  baseIntensity      Int
+  engineDelta        Int             @default(0)
+  intensityDelta     Int             @default(0)
+  effectiveIntensity Int
+  durationMin        Int
+  reason             String
+  reasons            String
+  overridden         Boolean         @default(false)
+  overrideReason     String?
+  symptomSnapshot    String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  workoutLog WorkoutLog?
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
+model WorkoutLog {
+  id               String               @id @default(cuid())
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recommendationId String?              @unique
+  recommendation   DailyRecommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+  date             DateTime
+  templateId       String?
+  templateName     String?
+  completed        Boolean              @default(true)
+  durationMin      Int?
+  rpe              Int?
+  energyAfter      String?
+  notes            String?
+  setsReps         String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@index([userId, date])
+}
+
+model Insight {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  generatedAt      DateTime  @default(now())
+  periodRangeStart DateTime?
+  periodRangeEnd   DateTime?
+  findings         String
+  confidence       String
+  cyclesAnalyzed   Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
