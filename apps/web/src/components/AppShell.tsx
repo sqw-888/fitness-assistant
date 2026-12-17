@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, Dumbbell, Sparkles, Sun, UserRound } from 'lucide-react';
+import { CalendarDays, Dumbbell, MessageCircle, Sparkles, Sun, UserRound } from 'lucide-react';
 import { Brand } from './Brand';
 import { RhythmRibbon } from './RhythmRibbon';
 
 const NAV = [
+  { href: '/agent', label: '问知身', icon: MessageCircle },
   { href: '/today', label: '今日', icon: Sun },
   { href: '/calendar', label: '日历', icon: CalendarDays },
   { href: '/train', label: '训练', icon: Dumbbell },

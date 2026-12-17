@@ -96,7 +96,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!ready) return;
     if (!user) router.replace('/login');
-    else if (onboardingCompleted) router.replace('/today');
+    else if (onboardingCompleted) router.replace('/agent');
   }, [ready, user, onboardingCompleted, router]);
 
   if (!ready || !user) return <Splash />;
@@ -153,7 +153,7 @@ export default function OnboardingPage() {
         },
       });
       await refresh();
-      router.replace('/today');
+      router.replace('/agent');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : '保存失败,请稍后重试');
       setSubmitting(false);
