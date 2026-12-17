@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ChevronRight, Clock, Dumbbell } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Clock, Dumbbell, LayoutGrid } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatMD, formatMDW, parseDate, todayStr } from '@/lib/date';
 import { intensityTone } from '@/lib/labels';
@@ -145,6 +145,18 @@ export default function TrainPage() {
           </div>
         </div>
       </section>
+
+      {/* 计划库入口 */}
+      <Link href="/templates" className="card flex items-center gap-3 p-4 transition hover:border-coral-200">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-coral-50 text-coral-700">
+          <LayoutGrid size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-semibold text-ink">计划库</div>
+          <p className="text-xs text-ink-muted">浏览全部训练计划,自己挑一个设为今天的计划</p>
+        </div>
+        <ChevronRight size={18} className="shrink-0 text-ink-muted" />
+      </Link>
 
       {/* 动作库入口 */}
       <Link href="/library" className="card flex items-center gap-3 p-4 transition hover:border-coral-200">

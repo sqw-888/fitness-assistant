@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { CalendarDays, Dumbbell, MessageCircle, Sparkles, Sun, UserRound } from 'lucide-react';
+import { useState } from 'react';
 import { Brand } from './Brand';
+import { ChatPanel } from './ChatPanel';
 import { RhythmRibbon } from './RhythmRibbon';
 
 const NAV = [
-  { href: '/agent', label: '问知身', icon: MessageCircle },
   { href: '/today', label: '今日', icon: Sun },
   { href: '/calendar', label: '日历', icon: CalendarDays },
   { href: '/train', label: '训练', icon: Dumbbell },
@@ -21,6 +22,13 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [chatOpen, setChatOpen] = useState(false);
+
+  function handleNavigate(href: string) {
+    setChatOpen(false);
+    router.push(href);
+  }
 
   return (
     <div className="min-h-dvh bg-paper lg:flex lg:justify-center lg:gap-14 lg:px-8 xl:gap-20">
@@ -49,7 +57,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* 应用列 */}
       <div className="relative flex min-h-dvh w-full max-w-[480px] flex-col lg:my-6 lg:min-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-clip lg:rounded-[36px] lg:border lg:border-line lg:bg-white/55 lg:shadow-soft">
-        <main className="flex-1 px-5 pb-8 pt-5">{children}</main>
+        <main className="flex-1 px-5 pb-24 pt-5">{children}</main>
+
+        {/* 问知身 · 悬浮按钮 */}
+        <button
+          type="button"
+          onClick={() => setChatOpen(true)}
+          aria-label="打开问知身"
+          className="absolute bottom-[92px] right-4 z-30 flex items-center gap-1.5 rounded-full bg-coral-600 px-4 py-3 text-[14px] font-semibold text-white shadow-float transition hover:bg-coral-700 active:scale-95"
+        >
+          <MessageCircle size={18} />
+          问知身
+        </button>
 
         <nav className="sticky bottom-0 z-30 border-t border-line/80 bg-paper/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-nav backdrop-blur-md lg:bg-white/85">
           <ul className="flex items-center justify-between">
@@ -79,6 +98,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </ul>
         </nav>
       </div>
+
+      {/* 聊天浮层 */}
+      {chatOpen && (
+        <div className="fixed inset-0 z-50 flex justify-center bg-paper animate-fade">
+          <div className="flex h-full w-full max-w-[480px] flex-col bg-paper">
+            <ChatPanel
+              onNavigate={handleNavigate}
+              onClose={() => setChatOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

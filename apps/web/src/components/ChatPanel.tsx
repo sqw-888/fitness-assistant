@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { CornerDownLeft, Loader2, Sparkles } from 'lucide-react';
+import { CornerDownLeft, Loader2, X } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
-import { BrandMark } from '@/components/BrandMark';
+import type { AgentAction, ChatResponse } from '@/lib/types';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
   synced?: string | null;
+  action?: AgentAction | null;
 }
 
 const SUGGESTIONS = [
@@ -27,11 +28,16 @@ const SYNC_NOTE: Record<string, string> = {
   log_workout: '已记录训练打卡',
 };
 
-export default function AgentPage() {
+export function ChatPanel({
+  onNavigate,
+  onClose,
+}: {
+  onNavigate?: (href: string) => void;
+  onClose?: () => void;
+}) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -42,7 +48,6 @@ export default function AgentPage() {
   async function send(text?: string) {
     const content = (text ?? input).trim();
     if (!content || sending) return;
-    setError(null);
     setInput('');
 
     const history: Message[] = [...messages, { role: 'user', content }];
@@ -50,7 +55,7 @@ export default function AgentPage() {
     setSending(true);
 
     try {
-      const res = await api<{ reply: string; toolCalls: Array<{ name: string; args: unknown }> }>('/agent/chat', {
+      const res = await api<ChatResponse>('/agent/chat', {
         method: 'POST',
         body: { messages: history.map((m) => ({ role: m.role, content: m.content })) },
       });
@@ -58,14 +63,14 @@ export default function AgentPage() {
         .map((t) => SYNC_NOTE[t.name])
         .filter(Boolean)
         .join('、');
-      setMessages((prev) => [...prev, { role: 'assistant', content: res.reply, synced: synced || null }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: res.reply, synced: synced || null, action: res.action },
+      ]);
     } catch (e) {
       setMessages((prev) => [
         ...prev,
-        {
-          role: 'assistant',
-          content: e instanceof ApiError ? e.message : '出了点问题,请稍后重试。',
-        },
+        { role: 'assistant', content: e instanceof ApiError ? e.message : '出了点问题,请稍后重试。' },
       ]);
     } finally {
       setSending(false);
@@ -80,17 +85,28 @@ export default function AgentPage() {
     }
   }
 
+  const lastAction = [...messages].reverse().find((m) => m.role === 'assistant' && m.action)?.action ?? null;
+
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-2.5 pb-4">
-        <BrandMark size={34} />
-        <div>
-          <h1 className="text-[22px] font-semibold leading-tight tracking-wide text-ink">问知身</h1>
+      <header className="flex items-center gap-2.5 border-b border-line/70 px-5 py-3.5">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[18px] font-semibold tracking-wide text-ink">问知身</h1>
           <p className="text-xs text-ink-muted">告诉我你的状态,我来安排</p>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭聊天"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink-soft transition hover:text-ink"
+          >
+            <X size={18} />
+          </button>
+        )}
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto pb-4">
+      <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
         {messages.length === 0 ? (
           <div className="pt-2 animate-rise">
             <div className="rounded-2xl rounded-tl-sm bg-coral-50 px-4 py-3 text-[14px] leading-relaxed text-ink">
@@ -106,21 +122,34 @@ export default function AgentPage() {
           </div>
         ) : (
           messages.map((m, i) => (
-            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'} animate-rise`}>
-              <div
-                className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${
-                  m.role === 'user'
-                    ? 'rounded-tr-sm bg-coral-600 text-white'
-                    : 'rounded-tl-sm border border-line bg-white text-ink'
-                }`}
-              >
-                {m.content}
-                {m.synced && (
-                  <span className={`mt-2 block text-[11px] ${m.role === 'user' ? 'text-white/80' : 'text-sage'}`}>
-                    ✓ {m.synced}
-                  </span>
-                )}
+            <div key={i} className="animate-rise">
+              <div className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${
+                    m.role === 'user'
+                      ? 'rounded-tr-sm bg-coral-600 text-white'
+                      : 'rounded-tl-sm border border-line bg-white text-ink'
+                  }`}
+                >
+                  {m.content}
+                  {m.synced && (
+                    <span className={`mt-2 block text-[11px] ${m.role === 'user' ? 'text-white/80' : 'text-sage'}`}>
+                      ✓ {m.synced}
+                    </span>
+                  )}
+                </div>
               </div>
+              {m.role === 'assistant' && m.action && (
+                <div className="mt-2 flex justify-start">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate?.(m.action!.href)}
+                    className="btn-primary !px-4 !py-2.5 !text-[14px]"
+                  >
+                    {m.action.label} →
+                  </button>
+                </div>
+              )}
             </div>
           ))
         )}
@@ -133,11 +162,21 @@ export default function AgentPage() {
             </div>
           </div>
         )}
+        {!sending && lastAction && messages[messages.length - 1]?.role === 'assistant' && (
+          <div className="flex justify-start">
+            <button
+              type="button"
+              onClick={() => onNavigate?.(lastAction.href)}
+              className="btn-primary !px-4 !py-2.5 !text-[14px]"
+            >
+              {lastAction.label} →
+            </button>
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
-      <div className="sticky bottom-20 z-10 -mx-5 -mb-8 border-t border-line/70 bg-paper px-5 pb-4 pt-3 lg:bottom-0 lg:mx-0 lg:mb-0 lg:bg-white/85 lg:backdrop-blur">
-        {error && <p className="mb-2 text-[12px] text-danger">{error}</p>}
+      <div className="border-t border-line/70 px-5 pb-4 pt-3">
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
