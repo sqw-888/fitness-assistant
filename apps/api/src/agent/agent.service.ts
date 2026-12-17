@@ -8,6 +8,21 @@ import { ChatMessage, DeepSeekProvider } from './deepseek.provider';
 
 const MAX_TOOL_TURNS = 6;
 
+export interface AgentAction {
+  type: 'train' | 'calendar' | 'stats';
+  label: string;
+  href: string;
+}
+
+/** 根据本轮实际调用的工具,推断对话后应跳转的目标 */
+function inferAction(toolCalls: Array<{ name: string }>): AgentAction | null {
+  const names = new Set(toolCalls.map((t) => t.name));
+  if (names.has('get_today_recommendation')) return { type: 'train', label: '开始今天的训练', href: '/train/session' };
+  if (names.has('log_workout')) return { type: 'stats', label: '查看训练统计', href: '/train' };
+  if (names.has('record_period')) return { type: 'calendar', label: '查看周期日历', href: '/calendar' };
+  return null;
+}
+
 @Injectable()
 export class AgentService {
   constructor(
@@ -20,7 +35,7 @@ export class AgentService {
   async chat(
     userId: string,
     history: Array<{ role: 'user' | 'assistant'; content: string }>,
-  ): Promise<{ reply: string; toolCalls: Array<{ name: string; args: unknown }> }> {
+  ): Promise<{ reply: string; toolCalls: Array<{ name: string; args: unknown }>; action: AgentAction | null }> {
     if (!this.provider.isConfigured()) {
       throw new ServiceUnavailableException(
         '尚未配置 DEEPSEEK_API_KEY。请先在 apps/api/.env 填入 key,或临时设置 DEEPSEEK_MOCK=true 联调。',
@@ -54,10 +69,10 @@ export class AgentService {
         continue;
       }
 
-      return { reply: result.content ?? '（没有内容）', toolCalls: executed };
+      return { reply: result.content ?? '（没有内容）', toolCalls: executed, action: inferAction(executed) };
     }
 
-    return { reply: '抱歉,这次有点绕,请换个说法再试一次。', toolCalls: executed };
+    return { reply: '抱歉,这次有点绕,请换个说法再试一次。', toolCalls: executed, action: inferAction(executed) };
   }
 
   private async executeTool(name: string, args: Record<string, unknown>, userId: string): Promise<unknown> {

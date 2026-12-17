@@ -72,6 +72,13 @@ export class TemplatesService {
     return templateToDto(t);
   }
 
+  /** 返回带动作的原始模板(供内部服务使用),不存在则抛错 */
+  async findRawById(id: string): Promise<TemplateWithExercises> {
+    const t = await this.prisma.workoutTemplate.findUnique({ where: { id }, include: templateInclude });
+    if (!t) throw new NotFoundException('训练模板不存在');
+    return t;
+  }
+
   /** 按画像与阶段 + 版本号找到模板;找不到时依次降级 */
   async findByKey(goal: string, level: string, setting: string, phase: string, variant: number) {
     const tries: Array<{ variant?: number; level?: string; setting?: string }> = [
