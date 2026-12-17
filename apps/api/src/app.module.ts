@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AgentModule } from './agent/agent.module';
 import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './common/prisma.module';
 import { CyclesModule } from './cycles/cycles.module';
@@ -19,6 +20,7 @@ import { WorkoutsModule } from './workouts/workouts.module';
       envFilePath: ['.env', 'apps/api/.env'],
     }),
     PrismaModule,
+    AgentModule,
     AuthModule,
     ProfileModule,
     CyclesModule,
