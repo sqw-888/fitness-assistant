@@ -1,0 +1,15 @@
+.git
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/*.db
+**/*.db-journal
+**/dev.db
+.env
+**/.env
+**/.env.*
+**/*.log
+~$*
+PRD.docx
+docs

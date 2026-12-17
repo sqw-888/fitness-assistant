@@ -1,0 +1,53 @@
+# 知身 · 一键启动(PostgreSQL + API + Web)
+# 用法:docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zhishen-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zhishen
+      POSTGRES_PASSWORD: zhishen
+      POSTGRES_DB: zhishen
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zhishen -d zhishen"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: zhishen-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://zhishen:zhishen@postgres:5432/zhishen?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      PORT: 3001
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
+    container_name: zhishen-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
