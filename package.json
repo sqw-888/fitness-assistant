@@ -1,4 +1,24 @@
 {
+  "name": "zhishen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "知身 — 女性周期同步健身助手",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "docx": "node scripts/build-docx.js",
+    "api:local:setup": "npm run local:setup -w @zhishen/api",
+    "api:build": "npm run build -w @zhishen/api",
+    "api:start": "npm run start -w @zhishen/api",
+    "api:dev": "npm run start:dev -w @zhishen/api",
+    "api:seed": "npm run db:seed -w @zhishen/api",
+    "api:smoke": "npm run smoke -w @zhishen/api",
+    "web:dev": "npm run dev -w @zhishen/web",
+    "web:build": "npm run build -w @zhishen/web",
+    "web:start": "npm run start -w @zhishen/web"
+  },
   "dependencies": {
     "docx": "^9.17.0"
   }
