@@ -36,6 +36,9 @@ apps/api/prisma/dev.db
 apps/api/prisma/dev.db-journal
 apps/api/prisma/schema.sqlite.prisma
 
+# Office temp / lock files
+~$*
+
 # Misc
 *.tmp
 .DS_Store
