@@ -133,6 +133,7 @@ export interface RecExercise {
   instructions: string;
   cautions: string | null;
   mediaUrl: string | null;
+  videoUrl: string | null;
   adjusted: boolean;
 }
 
@@ -250,6 +251,7 @@ export interface ExerciseItem {
   instructions: string;
   cautions: string | null;
   mediaUrl: string | null;
+  videoUrl: string | null;
 }
 
 export interface AgentAction {
@@ -304,6 +306,7 @@ export interface TemplateExerciseView {
   instructions: string;
   cautions: string | null;
   mediaUrl: string | null;
+  videoUrl: string | null;
   phaseSuitability: Phase[];
 }
 

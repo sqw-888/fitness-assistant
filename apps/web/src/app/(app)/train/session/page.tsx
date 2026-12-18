@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, CheckCircle2, ChevronLeft, Loader2, Minus, Pause, Play, Plus, Timer } from 'lucide-react';
+import { Check, CheckCircle2, ChevronLeft, Loader2, Minus, Pause, Play, PlayCircle, Plus, Timer } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { EQUIPMENT_LABELS, intensityTone, rpeLabel } from '@/lib/labels';
+import { tutorialUrl } from '@/lib/tutorial';
 import type { EnergyLevel, TodayRecommendation, WorkoutLog } from '@/lib/types';
 import { PageLoading } from '@/components/Splash';
 import { PhaseBadge } from '@/components/PhaseBadge';
@@ -307,6 +308,14 @@ export default function SessionPage() {
                     </span>
                     {ex.restSec != null && <span className="text-ink-muted">组间休息 {ex.restSec} 秒</span>}
                     <span className="text-ink-muted">{EQUIPMENT_LABELS[ex.equipment] ?? ex.equipment}</span>
+                    <a
+                      href={tutorialUrl(ex.name, ex.videoUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-coral-700"
+                    >
+                      <PlayCircle size={13} /> 看视频教程
+                    </a>
                   </div>
 
                   <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{ex.instructions}</p>

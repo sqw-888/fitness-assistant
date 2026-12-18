@@ -96,6 +96,7 @@ model Exercise {
   instructions     String
   cautions         String?
   mediaUrl         String?
+  videoUrl         String?
   createdAt        DateTime @default(now())
 
   templateItems WorkoutTemplateExercise[]

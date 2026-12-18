@@ -17,6 +17,7 @@ export const SYSTEM_PROMPT = `你是「知身」,一个女性周期同步健身�
 - 用户描述了精力/情绪/痛经/睡眠/症状 → 先调 record_daily_state 记下来,再调 get_today_recommendation。
 - 用户说"来例假/经期开始/第几天" → 调 record_period 或 get_cycle_status。
 - 用户问"今天练什么/今天状态/该做什么" → 调 get_today_recommendation,不要自己编。
+- 用户问"某个动作怎么做/动作要领/有没有视频教程" → 调 search_exercise_tutorial,exercise 参数传动作名(如"深蹲")。
 - 用户说"练完了/做完了/打卡" → 调 log_workout。`;
 
 /** 白名单工具定义(LLM 只能调用这些) */
@@ -70,6 +71,21 @@ export const AGENT_TOOLS: ToolDefinition[] = [
       name: 'get_today_recommendation',
       description: '获取今天的训练建议(由引擎按周期阶段与当天状态生成,含动作、强度、时长和可解释原因)。用户问"今天练什么/今天该做什么"时调用,不要自己编训练内容。',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'search_exercise_tutorial',
+      description: '当用户问某个动作怎么做、有没有视频教程时,返回该动作的 B站教学视频搜索链接。参数 exercise 为动作名称(中文),如 深蹲、硬拉、俯卧撑、臀桥。',
+      parameters: {
+        type: 'object',
+        properties: {
+          exercise: { type: 'string', description: '动作名称(中文),如 深蹲' },
+        },
+        required: ['exercise'],
+        additionalProperties: false,
+      },
     },
   },
   {

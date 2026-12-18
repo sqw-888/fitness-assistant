@@ -149,6 +149,8 @@ export class AgentService {
         return this.toolRecordPeriod(userId, args);
       case 'get_today_recommendation':
         return this.toolGetRecommendation(userId);
+      case 'search_exercise_tutorial':
+        return this.toolSearchTutorial(args);
       case 'log_workout':
         return this.toolLogWorkout(userId, args);
       default:
@@ -211,6 +213,13 @@ export class AgentService {
       },
       disclaimer: rec.disclaimer,
     };
+  }
+
+  private async toolSearchTutorial(args: Record<string, unknown>) {
+    const exercise = String(args.exercise ?? '').trim() || '健身动作';
+    const keyword = `${exercise} 教程`;
+    const url = `https://search.bilibili.com/all?keyword=${encodeURIComponent(keyword)}`;
+    return { keyword, searchUrl: url, note: '打开链接即可在 B站查看该动作的教学视频' };
   }
 
   private async toolLogWorkout(userId: string, args: Record<string, unknown>) {

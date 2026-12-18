@@ -43,6 +43,7 @@ export function templateToDto(t: TemplateWithExercises) {
       instructions: item.exercise.instructions,
       cautions: item.exercise.cautions,
       mediaUrl: item.exercise.mediaUrl,
+      videoUrl: item.exercise.videoUrl,
       phaseSuitability: parseJsonArray(item.exercise.phaseSuitability),
     })),
   };

@@ -33,6 +33,7 @@ export function exerciseToDto(e: Exercise) {
     instructions: e.instructions,
     cautions: e.cautions,
     mediaUrl: e.mediaUrl,
+    videoUrl: e.videoUrl,
   };
 }
 

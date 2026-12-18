@@ -28,6 +28,25 @@ const SYNC_NOTE: Record<string, string> = {
   log_workout: '已记录训练打卡',
 };
 
+function linkify(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((p, i) =>
+    /^https?:\/\//.test(p) ? (
+      <a
+        key={i}
+        href={p}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="break-all font-medium text-coral-700 underline underline-offset-2"
+      >
+        {p}
+      </a>
+    ) : (
+      <span key={i}>{p}</span>
+    ),
+  );
+}
+
 export function ChatPanel({
   onNavigate,
   onClose,
@@ -230,7 +249,7 @@ export function ChatPanel({
                           : 'rounded-tl-sm border border-line bg-white text-ink'
                       }`}
                     >
-                      {m.content}
+                      {m.role === 'assistant' ? linkify(m.content) : m.content}
                       {m.synced && (
                         <span className={`mt-2 block text-[11px] ${m.role === 'user' ? 'text-white/80' : 'text-sage'}`}>
                           ✓ {m.synced}
