@@ -29,6 +29,7 @@ model User {
   workoutLogs     WorkoutLog[]
   insight         Insight?
   favorites       UserFavoriteTemplate[]
+  conversations   Conversation[]
 }
 
 model UserProfile {
@@ -212,4 +213,29 @@ model UserFavoriteTemplate {
 
   @@unique([userId, templateId])
   @@index([userId])
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  synced         String?
+  actionJson     String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
 }

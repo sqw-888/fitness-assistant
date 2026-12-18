@@ -262,6 +262,28 @@ export interface ChatResponse {
   reply: string;
   toolCalls: Array<{ name: string; args: unknown }>;
   action: AgentAction | null;
+  conversationId: string;
+}
+
+export interface ConversationItem {
+  id: string;
+  title: string;
+  updatedAt: string;
+  preview: string;
+}
+
+export interface StoredMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  synced: string | null;
+  action: AgentAction | null;
+  createdAt: string;
+}
+
+export interface ConversationDetail {
+  id: string;
+  title: string | null;
+  messages: StoredMessage[];
 }
 
 export interface TemplateExerciseView {
