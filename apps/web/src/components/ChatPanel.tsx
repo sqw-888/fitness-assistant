@@ -12,15 +12,35 @@ interface Message {
   action?: AgentAction | null;
 }
 
-const SUGGESTIONS = [
-  '今天状态不太好,该练什么?',
-  '我现在处于什么阶段?',
-  '记一下,今天来例假了',
-  '今天练完了,帮我打卡',
-];
+export type ChatContext = 'today' | 'calendar' | 'train' | 'library' | 'insights' | 'general';
 
-const WELCOME =
-  '你好,我是知身。告诉我今天的状态(累不累、有没有痛经、睡得怎样),我帮你安排今天的训练;也可以直接让我记经期、打卡。';
+const CONTEXTS: Record<ChatContext, { greeting: string; suggestions: string[] }> = {
+  today: {
+    greeting: '想看看今天适合练什么?告诉我你的状态(累不累、有没有痛经),我帮你安排。',
+    suggestions: ['今天状态不太好,该练什么?', '我今天适合练什么强度?'],
+  },
+  calendar: {
+    greeting: '想记录经期或了解周期?直接告诉我。',
+    suggestions: ['记一下,今天来例假了', '我现在处于什么阶段?', '下次经期什么时候?'],
+  },
+  train: {
+    greeting: '想安排训练或打卡?告诉我。',
+    suggestions: ['今天练完了,帮我打卡', '今天的训练帮我安排一下', '我想练臀腿'],
+  },
+  library: {
+    greeting: '想了解某个动作怎么练?问我,或点开动作里的「看视频教程」。',
+    suggestions: ['深蹲怎么做?', '俯卧撑要注意什么?', '硬拉的要领是什么?'],
+  },
+  insights: {
+    greeting: '想了解属于你自己的模式?',
+    suggestions: ['我最近的状态有什么规律?', '黄体期我该怎么练?'],
+  },
+  general: {
+    greeting:
+      '你好,我是知身。告诉我今天的状态(累不累、有没有痛经、睡得怎样),我帮你安排今天的训练;也可以直接让我记经期、打卡。',
+    suggestions: ['今天状态不太好,该练什么?', '我现在处于什么阶段?', '记一下,今天来例假了', '今天练完了,帮我打卡'],
+  },
+};
 
 const SYNC_NOTE: Record<string, string> = {
   record_daily_state: '已记录今天的状态',
@@ -50,10 +70,13 @@ function linkify(text: string) {
 export function ChatPanel({
   onNavigate,
   onClose,
+  context = 'general',
 }: {
   onNavigate?: (href: string) => void;
   onClose?: () => void;
+  context?: ChatContext;
 }) {
+  const { greeting, suggestions } = CONTEXTS[context] ?? CONTEXTS.general;
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [input, setInput] = useState('');
@@ -228,10 +251,10 @@ export function ChatPanel({
             {messages.length === 0 ? (
               <div className="pt-2 animate-rise">
                 <div className="rounded-2xl rounded-tl-sm bg-coral-50 px-4 py-3 text-[14px] leading-relaxed text-ink">
-                  {WELCOME}
+                  {greeting}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((s) => (
+                  {suggestions.map((s) => (
                     <button key={s} type="button" onClick={() => void send(s)} className="chip !text-[13px]">
                       {s}
                     </button>

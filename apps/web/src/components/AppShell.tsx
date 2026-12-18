@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { CalendarDays, Dumbbell, MessageCircle, Sparkles, Sun, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Brand } from './Brand';
-import { ChatPanel } from './ChatPanel';
+import { ChatPanel, type ChatContext } from './ChatPanel';
 import { RhythmRibbon } from './RhythmRibbon';
 
 const NAV = [
@@ -20,10 +20,20 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function chatContextFor(pathname: string): ChatContext {
+  if (pathname.startsWith('/calendar')) return 'calendar';
+  if (pathname.startsWith('/train')) return 'train';
+  if (pathname.startsWith('/library')) return 'library';
+  if (pathname.startsWith('/insights')) return 'insights';
+  if (pathname.startsWith('/today')) return 'today';
+  return 'general';
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [chatOpen, setChatOpen] = useState(false);
+  const context = chatContextFor(pathname);
 
   function handleNavigate(href: string) {
     setChatOpen(false);
@@ -106,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ChatPanel
               onNavigate={handleNavigate}
               onClose={() => setChatOpen(false)}
+              context={context}
             />
           </div>
         </div>
