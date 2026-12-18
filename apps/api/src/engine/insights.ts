@@ -78,18 +78,10 @@ function confidenceFromPoints(points: number): Confidence {
   return 'low';
 }
 
-/** 估算已覆盖的周期数:以相邻两次经期记录的间隔为准(间隔 18–60 天算一个完整周期) */
+/** 已覆盖的周期数 = 记录过的经期次数(按开始日去重) */
 export function countCycles(periods: InsightPeriod[]): number {
-  const starts = periods
-    .map((p) => toDateOnly(p.startDate).getTime())
-    .sort((a, b) => a - b);
-
-  let count = 0;
-  for (let i = 1; i < starts.length; i++) {
-    const gap = Math.round((starts[i] - starts[i - 1]) / 86400000);
-    if (gap >= 18 && gap <= 60) count++;
-  }
-  return count;
+  const uniqueDates = new Set(periods.map((p) => toDateOnly(p.startDate).getTime()));
+  return uniqueDates.size;
 }
 
 export function computeInsights(input: InsightInput): InsightResult {
@@ -111,7 +103,7 @@ export function computeInsights(input: InsightInput): InsightResult {
 
   if (cyclesAnalyzed < REQUIRED_CYCLES || workouts.length < REQUIRED_WORKOUTS) {
     const missing: string[] = [];
-    if (cyclesAnalyzed < REQUIRED_CYCLES) missing.push(`再坚持记录 ${REQUIRED_CYCLES - cyclesAnalyzed} 个周期的经期与状态`);
+    if (cyclesAnalyzed < REQUIRED_CYCLES) missing.push(`再记录 ${REQUIRED_CYCLES - cyclesAnalyzed} 次经期`);
     if (workouts.length < REQUIRED_WORKOUTS) missing.push(`再完成 ${REQUIRED_WORKOUTS - workouts.length} 次训练打卡`);
     return {
       ready: false,

@@ -73,11 +73,11 @@ export default function InsightsPage() {
 
             <div className="mt-5 space-y-4">
               <ProgressRow
-                label="周期覆盖"
+                label="经期记录"
                 value={p.cyclesAnalyzed}
                 max={p.requiredCycles}
-                unit="个周期"
-                hint={`需要 ${p.requiredCycles} 个周期`}
+                unit="次"
+                hint={`记录 ${p.requiredCycles} 次经期后解锁`}
               />
               <ProgressRow
                 label="训练打卡"
