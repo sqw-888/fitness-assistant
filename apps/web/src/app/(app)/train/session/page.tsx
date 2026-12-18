@@ -437,10 +437,24 @@ export default function SessionPage() {
                   >
                     <Minus size={16} />
                   </button>
-                  <span className="w-[86px] text-center text-[17px] font-semibold tabular-nums text-ink">
-                    {form.durationMin}
-                    <span className="ml-0.5 text-[12px] font-normal text-ink-muted">分钟</span>
-                  </span>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={600}
+                      value={form.durationMin}
+                      onChange={(e) =>
+                        setForm((f) => ({
+                          ...f,
+                          durationMin: Math.max(1, Math.min(600, Math.round(Number(e.target.value) || 1))),
+                        }))
+                      }
+                      aria-label="训练时长(分钟)"
+                      className="w-[80px] rounded-xl border border-line bg-white px-2.5 py-2 text-center text-[17px] font-semibold tabular-nums text-ink outline-none focus:border-coral-400"
+                    />
+                    <span className="text-[12px] text-ink-muted">分钟</span>
+                  </div>
                   <button
                     type="button"
                     aria-label="增加时长"
