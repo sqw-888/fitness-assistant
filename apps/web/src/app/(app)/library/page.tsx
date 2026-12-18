@@ -14,6 +14,7 @@ import {
   PHASE_ORDER,
 } from '@/lib/labels';
 import type { ExerciseItem } from '@/lib/types';
+import { ExerciseImage } from '@/components/ExerciseImage';
 import { PageLoading } from '@/components/Splash';
 import { PhaseBadge } from '@/components/PhaseBadge';
 
@@ -201,6 +202,7 @@ export default function LibraryPage() {
                 </button>
                 {open && (
                   <div className="animate-fade border-t border-line/70 px-4 pb-4 pt-3">
+                    <ExerciseImage mediaUrl={ex.mediaUrl} name={ex.name} className="mb-3 aspect-video w-full" />
                     <p className="text-[13px] leading-relaxed text-ink-soft">
                       <span className="font-medium text-ink">动作要领:</span>
                       {ex.instructions}

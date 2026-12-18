@@ -28,6 +28,7 @@ model User {
   recommendations DailyRecommendation[]
   workoutLogs     WorkoutLog[]
   insight         Insight?
+  favorites       UserFavoriteTemplate[]
 }
 
 model UserProfile {
@@ -93,6 +94,7 @@ model Exercise {
   phaseSuitability String
   instructions     String
   cautions         String?
+  mediaUrl         String?
   createdAt        DateTime @default(now())
 
   templateItems WorkoutTemplateExercise[]
@@ -115,6 +117,7 @@ model WorkoutTemplate {
 
   exercises       WorkoutTemplateExercise[]
   recommendations DailyRecommendation[]
+  favorites       UserFavoriteTemplate[]
 
   @@unique([goal, level, setting, phase, variant])
   @@index([goal, level, setting, phase])
@@ -197,4 +200,16 @@ model Insight {
   cyclesAnalyzed   Int       @default(0)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+}
+
+model UserFavoriteTemplate {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId String
+  template   WorkoutTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt  DateTime         @default(now())
+
+  @@unique([userId, templateId])
+  @@index([userId])
 }

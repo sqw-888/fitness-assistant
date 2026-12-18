@@ -32,6 +32,7 @@ export function exerciseToDto(e: Exercise) {
     phaseSuitability: parseJsonArray(e.phaseSuitability),
     instructions: e.instructions,
     cautions: e.cautions,
+    mediaUrl: e.mediaUrl,
   };
 }
 

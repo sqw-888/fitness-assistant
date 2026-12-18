@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './common/prisma.module';
 import { CyclesModule } from './cycles/cycles.module';
 import { ExercisesModule } from './exercises/exercises.module';
+import { FavoritesModule } from './favorites/favorites.module';
 import { HealthController } from './health/health.controller';
 import { InsightsModule } from './insights/insights.module';
 import { PrivacyModule } from './privacy/privacy.module';
@@ -25,6 +26,7 @@ import { WorkoutsModule } from './workouts/workouts.module';
     ProfileModule,
     CyclesModule,
     ExercisesModule,
+    FavoritesModule,
     TemplatesModule,
     RecommendationsModule,
     WorkoutsModule,

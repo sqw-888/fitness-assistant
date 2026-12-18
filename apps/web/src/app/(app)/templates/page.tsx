@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, ChevronDown, Clock, Loader2, Plus } from 'lucide-react';
+import { Check, ChevronDown, Clock, Heart, Loader2, Plus } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import {
   EQUIPMENT_LABELS,
@@ -21,6 +21,13 @@ import type { TemplateItem } from '@/lib/types';
 import { PageLoading } from '@/components/Splash';
 import { PhaseBadge } from '@/components/PhaseBadge';
 
+interface FavoriteItem {
+  id: string;
+  templateId: string;
+  createdAt: string;
+  template: TemplateItem;
+}
+
 export default function TemplatesPage() {
   const [items, setItems] = useState<TemplateItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -36,6 +43,10 @@ export default function TemplatesPage() {
   const [selecting, setSelecting] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const [favIds, setFavIds] = useState<Set<string>>(new Set());
+  const [favItems, setFavItems] = useState<FavoriteItem[]>([]);
+  const [showFavOnly, setShowFavOnly] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,9 +67,23 @@ export default function TemplatesPage() {
     }
   }, [goal, level, setting, phase]);
 
+  const loadFavorites = useCallback(async () => {
+    try {
+      const res = await api<{ items: FavoriteItem[] }>('/favorites');
+      setFavItems(res.items);
+      setFavIds(new Set(res.items.map((f) => f.templateId)));
+    } catch {
+      /* 收藏加载失败不阻塞主流程 */
+    }
+  }, []);
+
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    void loadFavorites();
+  }, [loadFavorites]);
 
   async function select(id: string) {
     setSelecting(id);
@@ -75,30 +100,67 @@ export default function TemplatesPage() {
     }
   }
 
+  async function toggleFavorite(t: TemplateItem) {
+    const isFav = favIds.has(t.id);
+    setFavIds((prev) => {
+      const next = new Set(prev);
+      if (isFav) next.delete(t.id);
+      else next.add(t.id);
+      return next;
+    });
+    setFavItems((prev) => (isFav ? prev.filter((f) => f.templateId !== t.id) : [...prev, { id: '', templateId: t.id, createdAt: '', template: t }]));
+    try {
+      if (isFav) {
+        await api(`/favorites/${t.id}`, { method: 'DELETE' });
+      } else {
+        await api('/favorites', { method: 'POST', body: { templateId: t.id } });
+      }
+    } catch {
+      void loadFavorites();
+    }
+  }
+
   const hasFilter = !!(goal || level || setting || phase);
+  const displayItems: TemplateItem[] = showFavOnly ? favItems.map((f) => f.template) : items;
 
   return (
     <div className="space-y-4">
       <header>
         <p className="text-xs text-ink-muted">训练计划</p>
-        <h1 className="mt-0.5 text-[24px] font-semibold tracking-wide text-ink">计划库</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="mt-0.5 text-[24px] font-semibold tracking-wide text-ink">计划库</h1>
+          <button
+            type="button"
+            aria-pressed={showFavOnly}
+            onClick={() => setShowFavOnly((s) => !s)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
+              showFavOnly ? 'bg-coral-500 text-white' : 'border border-line bg-white text-ink-soft'
+            }`}
+          >
+            <Heart size={14} fill={showFavOnly ? 'currentColor' : 'none'} />
+            我的收藏{favIds.size > 0 ? `(${favIds.size})` : ''}
+          </button>
+        </div>
         <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
           引擎会按你的周期自动推荐,这里也可以自己挑一个设为今天的计划。
         </p>
       </header>
 
-      <div className="space-y-2">
-        <FilterRow label="目标" options={[{ value: '', label: '全部' }, ...GOAL_ORDER.map((g) => ({ value: g, label: GOAL_LABELS[g] }))]} value={goal} onChange={setGoal} />
-        <FilterRow label="水平" options={[{ value: '', label: '全部' }, ...LEVEL_ORDER.map((l) => ({ value: l, label: LEVEL_LABELS[l] }))]} value={level} onChange={setLevel} />
-        <FilterRow label="场景" options={[{ value: '', label: '全部' }, ...SETTING_ORDER.map((s) => ({ value: s, label: SETTING_LABELS[s] }))]} value={setting} onChange={setSetting} />
-        <FilterRow label="阶段" options={[{ value: '', label: '全部' }, ...PHASE_ORDER.map((p) => ({ value: p, label: PHASE_LABELS[p] }))]} value={phase} onChange={setPhase} />
-      </div>
+      {!showFavOnly && (
+        <div className="space-y-2">
+          <FilterRow label="目标" options={[{ value: '', label: '全部' }, ...GOAL_ORDER.map((g) => ({ value: g, label: GOAL_LABELS[g] }))]} value={goal} onChange={setGoal} />
+          <FilterRow label="水平" options={[{ value: '', label: '全部' }, ...LEVEL_ORDER.map((l) => ({ value: l, label: LEVEL_LABELS[l] }))]} value={level} onChange={setLevel} />
+          <FilterRow label="场景" options={[{ value: '', label: '全部' }, ...SETTING_ORDER.map((s) => ({ value: s, label: SETTING_LABELS[s] }))]} value={setting} onChange={setSetting} />
+          <FilterRow label="阶段" options={[{ value: '', label: '全部' }, ...PHASE_ORDER.map((p) => ({ value: p, label: PHASE_LABELS[p] }))]} value={phase} onChange={setPhase} />
+        </div>
+      )}
 
       <div className="flex items-center justify-between px-1 text-xs text-ink-muted">
         <span>
-          共 {total} 个计划{loading ? ' · 正在更新' : ''}
+          {showFavOnly ? `已收藏 ${favItems.length} 个` : `共 ${total} 个计划`}
+          {loading ? ' · 正在更新' : ''}
         </span>
-        {hasFilter && (
+        {hasFilter && !showFavOnly && (
           <button
             type="button"
             className="font-medium text-coral-700"
@@ -129,14 +191,17 @@ export default function TemplatesPage() {
         <PageLoading text="正在加载计划…" />
       ) : error ? (
         <div className="card p-6 text-center text-[14px] text-ink-soft">{error}</div>
-      ) : items.length === 0 ? (
-        <div className="card p-6 text-center text-[14px] text-ink-soft">没有符合条件的计划。</div>
+      ) : displayItems.length === 0 ? (
+        <div className="card p-6 text-center text-[14px] text-ink-soft">
+          {showFavOnly ? '还没有收藏任何计划,去浏览并点 ♡ 收藏吧。' : '没有符合条件的计划。'}
+        </div>
       ) : (
         <ul className="space-y-3">
-          {items.map((t) => {
+          {displayItems.map((t) => {
             const tone = intensityTone(t.intensity);
             const open = expanded === t.id;
             const isSelected = selected === t.id;
+            const isFav = favIds.has(t.id);
             return (
               <li key={t.id} className={`card overflow-hidden ${isSelected ? 'border-sage/50' : ''}`}>
                 <div className="p-4">
@@ -177,6 +242,17 @@ export default function TemplatesPage() {
                         <Plus size={15} />
                       )}
                       {isSelected ? '已是今天的计划' : '设为今天的计划'}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={isFav}
+                      aria-label={isFav ? '取消收藏' : '收藏'}
+                      onClick={() => toggleFavorite(t)}
+                      className={`flex h-10 w-10 items-center justify-center rounded-full border transition ${
+                        isFav ? 'border-coral-300 bg-coral-50 text-coral-600' : 'border-line bg-white text-ink-muted hover:text-coral-500'
+                      }`}
+                    >
+                      <Heart size={18} fill={isFav ? 'currentColor' : 'none'} />
                     </button>
                     <button
                       type="button"
