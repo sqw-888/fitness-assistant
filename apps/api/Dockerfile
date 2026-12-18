@@ -25,6 +25,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/apps/api/dist ./dist
 COPY --from=build /app/apps/api/prisma ./prisma
 COPY --from=build /app/apps/api/src ./src
+COPY --from=build /app/apps/api/tsconfig.json ./tsconfig.json
 COPY --from=build /app/apps/api/package.json ./package.json
 
 EXPOSE 3001
