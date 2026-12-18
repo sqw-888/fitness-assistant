@@ -11,6 +11,6 @@ export class AgentController {
 
   @Post('chat')
   chat(@CurrentUser() user: AuthUser, @Body() dto: ChatDto) {
-    return this.agent.chat(user.userId, dto.messages);
+    return this.agent.chat(user.userId, dto.conversationId, dto.message);
   }
 }

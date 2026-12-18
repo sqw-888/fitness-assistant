@@ -1,0 +1,602 @@
+[
+  {
+    "id": "001",
+    "slug": "band-curl",
+    "name": "弹力带弯举",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "手臂",
+    "file": "001_弹力带弯举.png",
+    "cue": "脚踩弹力带，双手屈肘将带拉向肩部，肘部固定在体侧"
+  },
+  {
+    "id": "002",
+    "slug": "band-tricep-extension",
+    "name": "弹力带臂屈伸",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "手臂",
+    "file": "002_弹力带臂屈伸.png",
+    "cue": "弹力带固定于高处或踩于脚下，屈肘后伸直手臂，肘部贴近体侧"
+  },
+  {
+    "id": "003",
+    "slug": "band-row",
+    "name": "弹力带划船",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "背部",
+    "file": "003_弹力带划船.png",
+    "cue": "坐姿或站姿踩住弹力带，双手握带向腹部方向拉，肩胛骨向后收紧"
+  },
+  {
+    "id": "004",
+    "slug": "band-pull-apart",
+    "name": "弹力带水平拉开",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "背部",
+    "file": "004_弹力带水平拉开.png",
+    "cue": "双手与肩同高握住弹力带，向两侧水平拉开至肩胛骨夹紧后控制还原"
+  },
+  {
+    "id": "005",
+    "slug": "band-kickback",
+    "name": "弹力带后踢腿",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "臀肌",
+    "file": "005_弹力带后踢腿.png",
+    "cue": "弹力带套于脚踝，俯身扶稳，单腿向后上方伸展，左右交替"
+  },
+  {
+    "id": "006",
+    "slug": "band-glute-bridge",
+    "name": "弹力带臀桥",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "臀肌",
+    "file": "006_弹力带臀桥.png",
+    "cue": "弹力带套于膝上方，臀桥推起的同时双膝向外对抗弹力带"
+  },
+  {
+    "id": "007",
+    "slug": "band-lateral-walk",
+    "name": "弹力带侧向行走",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "臀肌",
+    "file": "007_弹力带侧向行走.png",
+    "cue": "弹力带套于膝上方或脚踝，微屈髋屈膝向侧方移动，保持张力"
+  },
+  {
+    "id": "008",
+    "slug": "band-squat",
+    "name": "弹力带深蹲",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "下肢",
+    "file": "008_弹力带深蹲.png",
+    "cue": "脚踩弹力带、双手握于肩侧，保持张力完成深蹲"
+  },
+  {
+    "id": "009",
+    "slug": "band-lateral-raise",
+    "name": "弹力带侧平举",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "肩部",
+    "file": "009_弹力带侧平举.png",
+    "cue": "脚踩弹力带，双手向两侧抬至与肩同高，肘部微屈"
+  },
+  {
+    "id": "010",
+    "slug": "band-face-pull",
+    "name": "弹力带面拉",
+    "category": "力量",
+    "equip": "弹力带",
+    "body": "肩部",
+    "file": "010_弹力带面拉.png",
+    "cue": "弹力带固定在与面部同高处，双手向面部方向拉并外旋肩部"
+  },
+  {
+    "id": "011",
+    "slug": "dumbbell-row",
+    "name": "哑铃单臂划船",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "背部",
+    "file": "011_哑铃单臂划船.png",
+    "cue": "一手一膝支撑于凳上，另一手持哑铃向髋部方向拉起，左右交替"
+  },
+  {
+    "id": "012",
+    "slug": "dumbbell-bench-press",
+    "name": "哑铃卧推",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "胸部",
+    "file": "012_哑铃卧推.png",
+    "cue": "仰卧，双手持哑铃于胸部两侧，向上推起至双臂伸直后控制下放"
+  },
+  {
+    "id": "013",
+    "slug": "farmer-carry",
+    "name": "哑铃农夫行走",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "全身",
+    "file": "013_哑铃农夫行走.png",
+    "cue": "双手持哑铃于体侧，核心收紧、肩部下沉，稳步向前行走"
+  },
+  {
+    "id": "014",
+    "slug": "dumbbell-sumo-squat",
+    "name": "哑铃相扑深蹲",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "臀肌",
+    "file": "014_哑铃相扑深蹲.png",
+    "cue": "双脚宽于肩、脚尖外展，双手持哑铃于体前，屈髋屈膝下蹲"
+  },
+  {
+    "id": "015",
+    "slug": "dumbbell-rdl",
+    "name": "哑铃罗马尼亚硬拉",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "臀肌",
+    "file": "015_哑铃罗马尼亚硬拉.png",
+    "cue": "双手持哑铃于体前，微屈膝、屈髋向后推臀，下放至小腿中段后臀部发力起身"
+  },
+  {
+    "id": "016",
+    "slug": "dumbbell-hip-thrust",
+    "name": "哑铃臀推",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "臀肌",
+    "file": "016_哑铃臀推.png",
+    "cue": "上背靠于凳沿，哑铃置于髋部，臀桥推起至肩、髋、膝成一直线"
+  },
+  {
+    "id": "017",
+    "slug": "dumbbell-lunge",
+    "name": "哑铃弓步蹲",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "下肢",
+    "file": "017_哑铃弓步蹲.png",
+    "cue": "双手持哑铃自然下垂，交替向前迈步下蹲，左右交替"
+  },
+  {
+    "id": "018",
+    "slug": "goblet-squat",
+    "name": "哑铃高脚杯深蹲",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "下肢",
+    "file": "018_哑铃高脚杯深蹲.png",
+    "cue": "双手托住一只哑铃于胸前，保持躯干直立完成深蹲"
+  },
+  {
+    "id": "019",
+    "slug": "dumbbell-deadlift",
+    "name": "哑铃硬拉",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "下肢",
+    "file": "019_哑铃硬拉.png",
+    "cue": "双脚踩住哑铃手柄，屈髋屈膝握起后以髋部发力站直"
+  },
+  {
+    "id": "020",
+    "slug": "dumbbell-lateral-raise",
+    "name": "哑铃侧平举",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "肩部",
+    "file": "020_哑铃侧平举.png",
+    "cue": "双手持轻哑铃垂于体侧，微屈肘向两侧抬至与肩同高后控制下放"
+  },
+  {
+    "id": "021",
+    "slug": "dumbbell-shoulder-press",
+    "name": "哑铃过头推举",
+    "category": "力量",
+    "equip": "哑铃",
+    "body": "肩部",
+    "file": "021_哑铃过头推举.png",
+    "cue": "坐姿或站姿，持哑铃于肩侧，向上推起至手臂伸直后缓慢下放"
+  },
+  {
+    "id": "022",
+    "slug": "seated-cable-row",
+    "name": "坐姿绳索划船",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "背部",
+    "file": "022_坐姿绳索划船.png",
+    "cue": "坐姿，双脚踩稳踏板，将把手拉向腹部，躯干保持直立"
+  },
+  {
+    "id": "023",
+    "slug": "lat-pulldown",
+    "name": "高位下拉",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "背部",
+    "file": "023_高位下拉.png",
+    "cue": "坐姿，宽握把手，将横杆拉向锁骨方向，肩胛骨下沉后缩"
+  },
+  {
+    "id": "024",
+    "slug": "cable-fly",
+    "name": "绳索夹胸",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "胸部",
+    "file": "024_绳索夹胸.png",
+    "cue": "站立于两侧滑轮之间，双手微屈肘向身前中线夹拢"
+  },
+  {
+    "id": "025",
+    "slug": "barbell-bench-press",
+    "name": "杠铃卧推",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "胸部",
+    "file": "025_杠铃卧推.png",
+    "cue": "仰卧于卧推凳，屈肘下放杠铃至胸部中段后推起"
+  },
+  {
+    "id": "026",
+    "slug": "hip-abduction",
+    "name": "坐姿髋外展",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "臀肌",
+    "file": "026_坐姿髋外展.png",
+    "cue": "坐姿，双膝抵住挡板向外推开至最大幅度后控制收回"
+  },
+  {
+    "id": "027",
+    "slug": "cable-glute-kickback",
+    "name": "绳索后踢腿",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "臀肌",
+    "file": "027_绳索后踢腿.png",
+    "cue": "脚踝绑带连接低位滑轮，扶稳器械，单腿向后伸展，左右交替"
+  },
+  {
+    "id": "028",
+    "slug": "barbell-rdl",
+    "name": "杠铃罗马尼亚硬拉",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "臀肌",
+    "file": "028_杠铃罗马尼亚硬拉.png",
+    "cue": "双手持杠铃于体前，屈髋向后推臀下放杠铃至小腿中段后起身"
+  },
+  {
+    "id": "029",
+    "slug": "hip-adduction",
+    "name": "坐姿髋内收",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "下肢",
+    "file": "029_坐姿髋内收.png",
+    "cue": "坐姿，双膝抵住挡板向内收紧后控制打开"
+  },
+  {
+    "id": "030",
+    "slug": "leg-press",
+    "name": "坐姿腿举",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "下肢",
+    "file": "030_坐姿腿举.png",
+    "cue": "坐于腿举机上，双脚与肩同宽蹬起踏板后控制屈膝下放"
+  },
+  {
+    "id": "031",
+    "slug": "leg-extension",
+    "name": "腿屈伸",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "下肢",
+    "file": "031_腿屈伸.png",
+    "cue": "坐于器械上，调整滚垫于脚踝前方，伸膝至接近伸直后控制下放"
+  },
+  {
+    "id": "032",
+    "slug": "leg-curl",
+    "name": "腿弯举",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "下肢",
+    "file": "032_腿弯举.png",
+    "cue": "调整器械使转轴对齐膝关节，屈膝将滚垫弯向臀部后控制还原"
+  },
+  {
+    "id": "033",
+    "slug": "barbell-squat",
+    "name": "杠铃深蹲",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "下肢",
+    "file": "033_杠铃深蹲.png",
+    "cue": "杠铃置于上背，屈髋屈膝下蹲至大腿平行地面附近后站起"
+  },
+  {
+    "id": "034",
+    "slug": "machine-shoulder-press",
+    "name": "坐姿器械推肩",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "肩部",
+    "file": "034_坐姿器械推肩.png",
+    "cue": "坐姿，双手握把向上推起至手臂接近伸直后控制下放"
+  },
+  {
+    "id": "035",
+    "slug": "cable-face-pull",
+    "name": "绳索面拉",
+    "category": "力量",
+    "equip": "健身房器械",
+    "body": "肩部",
+    "file": "035_绳索面拉.png",
+    "cue": "滑轮调至面部高度，双手将绳索拉向面部并外旋肩部"
+  },
+  {
+    "id": "036",
+    "slug": "knee-pushup",
+    "name": "跪姿俯卧撑",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "胸部",
+    "file": "036_跪姿俯卧撑.png",
+    "cue": "双膝着地，身体从头到膝成一直线，屈肘下放至胸部接近地面后推起"
+  },
+  {
+    "id": "037",
+    "slug": "pushup",
+    "name": "标准俯卧撑",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "胸部",
+    "file": "037_标准俯卧撑.png",
+    "cue": "双手略宽于肩，身体成一直线，屈肘下放至胸部接近地面后推起"
+  },
+  {
+    "id": "038",
+    "slug": "clamshell",
+    "name": "侧卧蚌式",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "臀肌",
+    "file": "038_侧卧蚌式.png",
+    "cue": "侧卧屈膝，脚跟并拢，上方膝盖向上打开，骨盆保持稳定"
+  },
+  {
+    "id": "039",
+    "slug": "glute-bridge",
+    "name": "臀桥",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "臀肌",
+    "file": "039_臀桥.png",
+    "cue": "仰卧屈膝，脚跟发力将臀部推起至肩、髋、膝成一直线，顶峰收紧臀部后缓慢下放"
+  },
+  {
+    "id": "040",
+    "slug": "calf-raise",
+    "name": "站姿提踵",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "下肢",
+    "file": "040_站姿提踵.png",
+    "cue": "自然站立，缓慢踮起脚尖至最高点后控制下落"
+  },
+  {
+    "id": "041",
+    "slug": "bodyweight-squat",
+    "name": "自重深蹲",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "下肢",
+    "file": "041_自重深蹲.png",
+    "cue": "双脚与肩同宽，屈髋屈膝下蹲至大腿接近平行地面，膝盖与脚尖方向一致"
+  },
+  {
+    "id": "042",
+    "slug": "lunge",
+    "name": "弓步蹲",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "下肢",
+    "file": "042_弓步蹲.png",
+    "cue": "向前迈步屈膝下蹲至前后腿约90度，躯干保持直立，左右交替"
+  },
+  {
+    "id": "043",
+    "slug": "wall-sit",
+    "name": "靠墙静蹲",
+    "category": "力量",
+    "equip": "徒手",
+    "body": "下肢",
+    "file": "043_靠墙静蹲.png",
+    "cue": "背靠墙下滑至大腿接近平行地面，膝盖不超过脚尖，保持均匀呼吸"
+  },
+  {
+    "id": "044",
+    "slug": "elliptical",
+    "name": "椭圆机",
+    "category": "有氧",
+    "equip": "健身房器械",
+    "body": "心肺",
+    "file": "044_椭圆机.png",
+    "cue": "椭圆机上保持躯干直立、核心收紧，匀速踩踏"
+  },
+  {
+    "id": "045",
+    "slug": "treadmill-walk",
+    "name": "跑步机快走",
+    "category": "有氧",
+    "equip": "健身房器械",
+    "body": "心肺",
+    "file": "045_跑步机快走.png",
+    "cue": "跑步机上以能说完整句子的速度快走，保持自然摆臂"
+  },
+  {
+    "id": "046",
+    "slug": "treadmill-intervals",
+    "name": "跑步机间歇跑",
+    "category": "有氧",
+    "equip": "健身房器械",
+    "body": "心肺",
+    "file": "046_跑步机间歇跑.png",
+    "cue": "快跑30秒与慢走60秒交替进行，注意热身与放松"
+  },
+  {
+    "id": "047",
+    "slug": "rowing-machine",
+    "name": "划船机",
+    "category": "有氧",
+    "equip": "健身房器械",
+    "body": "全身",
+    "file": "047_划船机.png",
+    "cue": "腿蹬—身体后倾—手臂拉桨的顺序发力，回桨顺序相反"
+  },
+  {
+    "id": "048",
+    "slug": "jog-in-place",
+    "name": "原地慢跑",
+    "category": "有氧",
+    "equip": "徒手",
+    "body": "心肺",
+    "file": "048_原地慢跑.png",
+    "cue": "原地小步慢跑，前脚掌着地，保持呼吸均匀"
+  },
+  {
+    "id": "049",
+    "slug": "jumping-jack",
+    "name": "开合跳",
+    "category": "有氧",
+    "equip": "徒手",
+    "body": "全身",
+    "file": "049_开合跳.png",
+    "cue": "双脚开合跳跃的同时双臂经体侧上举过头，落地轻柔"
+  },
+  {
+    "id": "050",
+    "slug": "mountain-climber",
+    "name": "登山跑",
+    "category": "有氧",
+    "equip": "徒手",
+    "body": "全身",
+    "file": "050_登山跑.png",
+    "cue": "俯撑姿势下双腿交替快速屈髋向前，臀部不要抬得过高"
+  },
+  {
+    "id": "051",
+    "slug": "high-knees",
+    "name": "高抬腿",
+    "category": "有氧",
+    "equip": "徒手",
+    "body": "全身",
+    "file": "051_高抬腿.png",
+    "cue": "原地快速交替抬膝至髋部高度，核心收紧，前脚掌落地"
+  },
+  {
+    "id": "052",
+    "slug": "burpee",
+    "name": "波比跳",
+    "category": "有氧",
+    "equip": "徒手",
+    "body": "全身",
+    "file": "052_波比跳.png",
+    "cue": "下蹲撑地—后跳成俯撑—收腿—向上跳起，动作连贯"
+  },
+  {
+    "id": "053",
+    "slug": "dead-bug",
+    "name": "死虫式",
+    "category": "核心",
+    "equip": "徒手",
+    "body": "核心",
+    "file": "053_死虫式.png",
+    "cue": "仰卧抬起四肢，对侧手脚同时向地面下放至接近地面后收回，腰部始终贴地"
+  },
+  {
+    "id": "054",
+    "slug": "bird-dog",
+    "name": "鸟狗式",
+    "category": "核心",
+    "equip": "徒手",
+    "body": "核心",
+    "file": "054_鸟狗式.png",
+    "cue": "四点跪姿，同时伸直对侧手脚至与躯干平行，保持骨盆稳定，左右交替"
+  },
+  {
+    "id": "055",
+    "slug": "plank",
+    "name": "平板支撑",
+    "category": "核心",
+    "equip": "徒手",
+    "body": "核心",
+    "file": "055_平板支撑.png",
+    "cue": "前臂撑地，肘在肩正下方，头、肩、髋、踝成一直线，腹部收紧不塌腰"
+  },
+  {
+    "id": "056",
+    "slug": "supine-knee-hug",
+    "name": "仰卧抱膝",
+    "category": "柔韧",
+    "equip": "徒手",
+    "body": "柔韧",
+    "file": "056_仰卧抱膝.png",
+    "cue": "仰卧，双手抱住双膝轻轻拉向胸口，放松下背部与臀部，保持缓慢呼吸"
+  },
+  {
+    "id": "057",
+    "slug": "child-pose",
+    "name": "婴儿式伸展",
+    "category": "柔韧",
+    "equip": "徒手",
+    "body": "柔韧",
+    "file": "057_婴儿式伸展.png",
+    "cue": "跪坐后臀部坐向脚跟，双臂向前伸展，额头轻触地面，放松背部与肩颈"
+  },
+  {
+    "id": "058",
+    "slug": "cat-cow",
+    "name": "猫牛式",
+    "category": "柔韧",
+    "equip": "徒手",
+    "body": "柔韧",
+    "file": "058_猫牛式.png",
+    "cue": "四点跪姿，吸气时塌腰抬头，呼气时拱背低头，随呼吸缓慢流动"
+  },
+  {
+    "id": "059",
+    "slug": "pelvic-floor-wakeup",
+    "name": "盆底肌唤醒凯格尔",
+    "category": "恢复",
+    "equip": "徒手",
+    "body": "恢复",
+    "file": "059_盆底肌唤醒凯格尔.png",
+    "cue": "仰卧屈膝，呼气时轻柔收紧盆底肌，保持3到5秒后完全放松"
+  },
+  {
+    "id": "060",
+    "slug": "diaphragmatic-breathing",
+    "name": "腹式呼吸",
+    "category": "恢复",
+    "equip": "徒手",
+    "body": "恢复",
+    "file": "060_腹式呼吸.png",
+    "cue": "仰卧或舒适坐姿，鼻吸口呼，感受腹部随呼吸起伏，缓慢而深长"
+  }
+]

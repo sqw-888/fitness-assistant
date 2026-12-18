@@ -132,6 +132,8 @@ export interface RecExercise {
   note: string | null;
   instructions: string;
   cautions: string | null;
+  mediaUrl: string | null;
+  videoUrl: string | null;
   adjusted: boolean;
 }
 
@@ -248,4 +250,79 @@ export interface ExerciseItem {
   phaseSuitability: Phase[];
   instructions: string;
   cautions: string | null;
+  mediaUrl: string | null;
+  videoUrl: string | null;
+}
+
+export interface AgentAction {
+  type: 'train' | 'calendar' | 'stats';
+  label: string;
+  href: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  toolCalls: Array<{ name: string; args: unknown }>;
+  action: AgentAction | null;
+  conversationId: string;
+}
+
+export interface ConversationItem {
+  id: string;
+  title: string;
+  updatedAt: string;
+  preview: string;
+}
+
+export interface StoredMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  synced: string | null;
+  action: AgentAction | null;
+  createdAt: string;
+}
+
+export interface ConversationDetail {
+  id: string;
+  title: string | null;
+  messages: StoredMessage[];
+}
+
+export interface TemplateExerciseView {
+  id: string;
+  order: number;
+  exerciseId: string;
+  slug: string;
+  name: string;
+  muscleGroup: string;
+  category: string;
+  equipment: string;
+  isTimed: boolean;
+  sets: number | null;
+  reps: string | null;
+  durationSec: number | null;
+  restSec: number | null;
+  note: string | null;
+  instructions: string;
+  cautions: string | null;
+  mediaUrl: string | null;
+  videoUrl: string | null;
+  phaseSuitability: Phase[];
+}
+
+export interface TemplateItem {
+  id: string;
+  slug: string;
+  name: string;
+  goal: string;
+  level: string;
+  setting: string;
+  phase: Phase;
+  variant: number;
+  focus: string;
+  intensity: number;
+  intensityLabel: string;
+  durationMin: number;
+  description: string | null;
+  exercises: TemplateExerciseView[];
 }

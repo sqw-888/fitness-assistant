@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AuthUser, CurrentUser } from '../common/current-user.decorator';
-import { OverrideRecommendationDto } from './dto/recommendation.dto';
+import { OverrideRecommendationDto, SelectTemplateDto } from './dto/recommendation.dto';
 import { RecommendationsService } from './recommendations.service';
 
 @Controller('recommendations')
@@ -21,6 +21,11 @@ export class RecommendationsController {
     @Query('date') date?: string,
   ) {
     return this.recommendations.overrideToday(user.userId, dto, date);
+  }
+
+  @Post('select-template')
+  selectTemplate(@CurrentUser() user: AuthUser, @Body() dto: SelectTemplateDto) {
+    return this.recommendations.selectTemplate(user.userId, dto.templateId);
   }
 
   @Get()

@@ -78,33 +78,16 @@ function confidenceFromPoints(points: number): Confidence {
   return 'low';
 }
 
-/** 估算已覆盖的周期数:优先用连续经期记录之间的间隔,其次用数据时间跨度 */
-export function countCycles(periods: InsightPeriod[], dataDates: Date[], cycleLength: number): number {
-  const starts = periods
-    .map((p) => toDateOnly(p.startDate).getTime())
-    .sort((a, b) => a - b);
-
-  let fromLogs = 0;
-  for (let i = 1; i < starts.length; i++) {
-    const gap = Math.round((starts[i] - starts[i - 1]) / 86400000);
-    if (gap >= 18 && gap <= 60) fromLogs++;
-  }
-
-  let fromSpan = 0;
-  if (dataDates.length >= 2) {
-    const times = dataDates.map((d) => toDateOnly(d).getTime());
-    const spanDays = Math.round((Math.max(...times) - Math.min(...times)) / 86400000);
-    fromSpan = Math.floor(spanDays / Math.max(1, cycleLength));
-  }
-
-  return Math.max(fromLogs, fromSpan);
+/** 已覆盖的周期数 = 记录过的经期次数(按开始日去重) */
+export function countCycles(periods: InsightPeriod[]): number {
+  const uniqueDates = new Set(periods.map((p) => toDateOnly(p.startDate).getTime()));
+  return uniqueDates.size;
 }
 
 export function computeInsights(input: InsightInput): InsightResult {
   const { cycleLength, periodLength, lastPeriodStart, workouts, symptoms, periods } = input;
 
-  const allDates = [...workouts.map((w) => w.date), ...symptoms.map((s) => s.date), ...periods.map((p) => p.startDate)];
-  const cyclesAnalyzed = countCycles(periods, allDates, cycleLength);
+  const cyclesAnalyzed = countCycles(periods);
   const symptomEnergyCount = symptoms.filter((s) => s.energy && ENERGY_SCORE[s.energy] != null).length;
 
   const progress = {
@@ -120,7 +103,7 @@ export function computeInsights(input: InsightInput): InsightResult {
 
   if (cyclesAnalyzed < REQUIRED_CYCLES || workouts.length < REQUIRED_WORKOUTS) {
     const missing: string[] = [];
-    if (cyclesAnalyzed < REQUIRED_CYCLES) missing.push(`再坚持记录 ${REQUIRED_CYCLES - cyclesAnalyzed} 个周期的经期与状态`);
+    if (cyclesAnalyzed < REQUIRED_CYCLES) missing.push(`再记录 ${REQUIRED_CYCLES - cyclesAnalyzed} 次经期`);
     if (workouts.length < REQUIRED_WORKOUTS) missing.push(`再完成 ${REQUIRED_WORKOUTS - workouts.length} 次训练打卡`);
     return {
       ready: false,

@@ -1,16 +1,12 @@
-import { ArrayMaxSize, IsArray, IsIn, IsString, MaxLength } from 'class-validator';
-
-class ChatMessageDto {
-  @IsIn(['user', 'assistant'])
-  role: 'user' | 'assistant';
-
-  @IsString()
-  @MaxLength(4000)
-  content: string;
-}
+import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class ChatDto {
-  @IsArray()
-  @ArrayMaxSize(60)
-  messages: ChatMessageDto[];
+  @IsOptional()
+  @IsString()
+  conversationId?: string;
+
+  @IsString()
+  @MinLength(1, { message: '消息不能为空' })
+  @MaxLength(4000)
+  message: string;
 }

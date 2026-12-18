@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, PlayCircle, Search } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import {
   CATEGORY_LABELS,
@@ -14,8 +14,10 @@ import {
   PHASE_ORDER,
 } from '@/lib/labels';
 import type { ExerciseItem } from '@/lib/types';
+import { ExerciseImage } from '@/components/ExerciseImage';
 import { PageLoading } from '@/components/Splash';
 import { PhaseBadge } from '@/components/PhaseBadge';
+import { tutorialUrl } from '@/lib/tutorial';
 
 const SETTING_OPTIONS: Array<{ value: string; label: string }> = [
   { value: '', label: '全部' },
@@ -201,6 +203,15 @@ export default function LibraryPage() {
                 </button>
                 {open && (
                   <div className="animate-fade border-t border-line/70 px-4 pb-4 pt-3">
+                    <ExerciseImage mediaUrl={ex.mediaUrl} name={ex.name} className="mb-3 aspect-[3/4] w-full" />
+                    <a
+                      href={tutorialUrl(ex.name, ex.videoUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-coral-50 px-3.5 py-2 text-[13px] font-medium text-coral-700 transition hover:bg-coral-100"
+                    >
+                      <PlayCircle size={15} /> 看视频教程
+                    </a>
                     <p className="text-[13px] leading-relaxed text-ink-soft">
                       <span className="font-medium text-ink">动作要领:</span>
                       {ex.instructions}

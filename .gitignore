@@ -31,6 +31,9 @@ Thumbs.db
 *.swp
 *.swo
 
+# 动作图原始大图(压缩后见 apps/web/public/exercise-images)
+/images/
+
 # Prisma local artifacts
 apps/api/prisma/dev.db
 apps/api/prisma/dev.db-journal

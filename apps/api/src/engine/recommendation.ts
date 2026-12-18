@@ -132,6 +132,8 @@ export interface TemplateExerciseView {
   note: string | null;
   instructions: string;
   cautions: string | null;
+  mediaUrl: string | null;
+  videoUrl: string | null;
   adjusted: boolean;
 }
 

@@ -14,7 +14,7 @@ export default function Home() {
     if (!ready) return;
     if (!user) router.replace('/login');
     else if (!onboardingCompleted) router.replace('/onboarding');
-    else router.replace('/agent');
+    else router.replace('/today');
   }, [ready, user, onboardingCompleted, router]);
 
   return <Splash />;

@@ -28,6 +28,8 @@ model User {
   recommendations DailyRecommendation[]
   workoutLogs     WorkoutLog[]
   insight         Insight?
+  favorites       UserFavoriteTemplate[]
+  conversations   Conversation[]
 }
 
 model UserProfile {
@@ -93,6 +95,8 @@ model Exercise {
   phaseSuitability String
   instructions     String
   cautions         String?
+  mediaUrl         String?
+  videoUrl         String?
   createdAt        DateTime @default(now())
 
   templateItems WorkoutTemplateExercise[]
@@ -115,6 +119,7 @@ model WorkoutTemplate {
 
   exercises       WorkoutTemplateExercise[]
   recommendations DailyRecommendation[]
+  favorites       UserFavoriteTemplate[]
 
   @@unique([goal, level, setting, phase, variant])
   @@index([goal, level, setting, phase])
@@ -197,4 +202,41 @@ model Insight {
   cyclesAnalyzed   Int       @default(0)
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+}
+
+model UserFavoriteTemplate {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateId String
+  template   WorkoutTemplate  @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  createdAt  DateTime         @default(now())
+
+  @@unique([userId, templateId])
+  @@index([userId])
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@index([userId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  synced         String?
+  actionJson     String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
 }

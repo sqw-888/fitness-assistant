@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, CheckCircle2, ChevronLeft, Loader2, Minus, Pause, Play, Plus, Timer } from 'lucide-react';
+import { Check, CheckCircle2, ChevronLeft, Loader2, Pause, Play, PlayCircle, Timer } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { EQUIPMENT_LABELS, intensityTone, rpeLabel } from '@/lib/labels';
+import { tutorialUrl } from '@/lib/tutorial';
 import type { EnergyLevel, TodayRecommendation, WorkoutLog } from '@/lib/types';
 import { PageLoading } from '@/components/Splash';
 import { PhaseBadge } from '@/components/PhaseBadge';
@@ -17,7 +18,7 @@ interface TimerState {
 
 interface FormState {
   completed: boolean;
-  durationMin: number;
+  durationMin: number | '';
   rpe: number;
   energyAfter: EnergyLevel | null;
   notes: string;
@@ -40,7 +41,7 @@ export default function SessionPage() {
   const [weights, setWeights] = useState<Record<string, { weight: string; reps: string }>>({});
   const [form, setForm] = useState<FormState>({
     completed: true,
-    durationMin: 20,
+    durationMin: '',
     rpe: 5,
     energyAfter: null,
     notes: '',
@@ -62,7 +63,7 @@ export default function SessionPage() {
           const log = r.workoutLog;
           setForm({
             completed: log.completed,
-            durationMin: log.durationMin ?? r.durationMin,
+            durationMin: log.durationMin ?? '',
             rpe: log.rpe ?? 5,
             energyAfter: log.energyAfter ?? null,
             notes: log.notes ?? '',
@@ -86,7 +87,7 @@ export default function SessionPage() {
           setDone(d);
           setWeights(w);
         } else {
-          setForm((f) => ({ ...f, durationMin: r.durationMin }));
+          // 时长默认留空,用户可选填
         }
       } catch (e) {
         if (alive) setError(e instanceof ApiError ? e.message : '加载失败,请稍后重试');
@@ -149,7 +150,7 @@ export default function SessionPage() {
         body: {
           date: rec.date,
           completed: form.completed,
-          durationMin: form.durationMin,
+          durationMin: form.durationMin === '' ? undefined : form.durationMin,
           rpe: form.rpe,
           energyAfter: form.energyAfter ?? undefined,
           notes: form.notes.trim() || undefined,
@@ -307,6 +308,14 @@ export default function SessionPage() {
                     </span>
                     {ex.restSec != null && <span className="text-ink-muted">组间休息 {ex.restSec} 秒</span>}
                     <span className="text-ink-muted">{EQUIPMENT_LABELS[ex.equipment] ?? ex.equipment}</span>
+                    <a
+                      href={tutorialUrl(ex.name, ex.videoUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-coral-700"
+                    >
+                      <PlayCircle size={13} /> 看视频教程
+                    </a>
                   </div>
 
                   <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">{ex.instructions}</p>
@@ -418,28 +427,31 @@ export default function SessionPage() {
               </div>
 
               <div>
-                <span className="label">训练时长</span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="减少时长"
-                    onClick={() => setForm((f) => ({ ...f, durationMin: Math.max(1, f.durationMin - 5) }))}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink-soft active:scale-95"
-                  >
-                    <Minus size={16} />
-                  </button>
-                  <span className="w-[86px] text-center text-[17px] font-semibold tabular-nums text-ink">
-                    {form.durationMin}
-                    <span className="ml-0.5 text-[12px] font-normal text-ink-muted">分钟</span>
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="增加时长"
-                    onClick={() => setForm((f) => ({ ...f, durationMin: Math.min(300, f.durationMin + 5) }))}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink-soft active:scale-95"
-                  >
-                    <Plus size={16} />
-                  </button>
+                <span className="label">
+                  训练时长 <span className="font-normal text-ink-muted">(选填)</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={600}
+                    value={form.durationMin}
+                    placeholder="不填也行"
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '') {
+                        setForm((f) => ({ ...f, durationMin: '' }));
+                        return;
+                      }
+                      const v = Math.round(Number(raw));
+                      if (Number.isNaN(v)) return;
+                      setForm((f) => ({ ...f, durationMin: Math.max(1, Math.min(600, v)) }));
+                    }}
+                    aria-label="训练时长(分钟)"
+                    className="w-[150px] rounded-2xl border border-line bg-white px-3 py-2.5 text-center text-[17px] font-semibold tabular-nums text-ink outline-none focus:border-coral-400"
+                  />
+                  <span className="text-[13px] text-ink-muted">分钟</span>
                 </div>
               </div>
 

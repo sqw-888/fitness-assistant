@@ -183,6 +183,49 @@ export class RecommendationsService {
     return this.getToday(userId, formatDate(date));
   }
 
+  /** 用户自选模板:覆盖今天的推荐(标记 overridden),并按当天症状重新计算强度 */
+  async selectTemplate(userId: string, templateId: string) {
+    const profile = await this.cycles.profileOrThrow(userId);
+    const template = await this.templates.findRawById(templateId);
+    const date = todayDate();
+    const info = this.cycles.phaseInfoFor(profile, date);
+    const symptom = await this.prisma.symptomLog.findUnique({ where: { userId_date: { userId, date } } });
+    const snapshot = this.toSnapshot(symptom);
+    const adjustment = adjustBySymptoms(info.phase as Phase, snapshot);
+    const engineDelta = adjustment.delta;
+    const effectiveIntensity = clampIntensity(template.intensity + engineDelta);
+    const durationMin = this.scaledDuration(template, engineDelta);
+    const reasons: Reason[] = [
+      ...adjustment.reasons,
+      { source: 'user' as const, text: '你手动选择了这个计划。' },
+    ];
+    const reason = reasons.find((r) => r.source === 'symptom')?.text ?? reasons[0]?.text ?? '已切换到所选计划。';
+
+    const data = {
+      phase: info.phase,
+      cycleDay: info.cycleDay,
+      templateId: template.id,
+      baseIntensity: template.intensity,
+      engineDelta,
+      intensityDelta: engineDelta,
+      effectiveIntensity,
+      durationMin,
+      reason,
+      reasons: JSON.stringify(reasons),
+      overridden: true,
+      overrideReason: '用户自选模板',
+      symptomSnapshot: symptom ? JSON.stringify(snapshot) : null,
+    };
+
+    await this.prisma.dailyRecommendation.upsert({
+      where: { userId_date: { userId, date } },
+      create: { userId, date, ...data },
+      update: data,
+    });
+
+    return this.getToday(userId);
+  }
+
   async history(userId: string, fromStr?: string, toStr?: string) {
     await this.cycles.profileOrThrow(userId);
     const where: Record<string, unknown> = { userId };
@@ -257,6 +300,8 @@ export class RecommendationsService {
       note: item.note,
       instructions: item.exercise.instructions,
       cautions: item.exercise.cautions,
+      mediaUrl: item.exercise.mediaUrl,
+      videoUrl: item.exercise.videoUrl,
       adjusted: false,
     }));
     const scaled = scaleExercises(items, rec.intensityDelta, rec.template.durationMin);
