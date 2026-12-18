@@ -1,20 +1,20 @@
 # 知身 · 一键启动(PostgreSQL + API + Web)
-# 用法:docker compose up --build
+# 用法:docker compose up --build -d
 services:
   postgres:
     image: postgres:16-alpine
     container_name: zhishen-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: zhishen
-      POSTGRES_PASSWORD: zhishen
-      POSTGRES_DB: zhishen
+      POSTGRES_USER: ${POSTGRES_USER:-zhishen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zhishen}
+      POSTGRES_DB: ${POSTGRES_DB:-zhishen}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U zhishen -d zhishen"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zhishen} -d ${POSTGRES_DB:-zhishen}"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -26,10 +26,13 @@ services:
     container_name: zhishen-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://zhishen:zhishen@postgres:5432/zhishen?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-zhishen}:${POSTGRES_PASSWORD:-zhishen}@postgres:5432/${POSTGRES_DB:-zhishen}?schema=public
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       PORT: 3001
-      CORS_ORIGINS: http://localhost:3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
     ports:
       - "3001:3001"
     depends_on:
