@@ -301,6 +301,7 @@ export class RecommendationsService {
       instructions: item.exercise.instructions,
       cautions: item.exercise.cautions,
       mediaUrl: item.exercise.mediaUrl,
+      videoUrl: item.exercise.videoUrl,
       adjusted: false,
     }));
     const scaled = scaleExercises(items, rec.intensityDelta, rec.template.durationMin);
