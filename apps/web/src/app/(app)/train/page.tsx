@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ChevronRight, Clock, Dumbbell, LayoutGrid } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Clock, Dumbbell, LayoutGrid, Loader2 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { formatMD, formatMDW, parseDate, todayStr } from '@/lib/date';
-import { intensityTone } from '@/lib/labels';
-import type { TodayRecommendation, WorkoutLog, WorkoutStats } from '@/lib/types';
+import { intensityTone, rpeLabel } from '@/lib/labels';
+import type { EnergyLevel, TodayRecommendation, WorkoutLog, WorkoutStats } from '@/lib/types';
 import { PageLoading } from '@/components/Splash';
+import { Sheet } from '@/components/Sheet';
 
 const WEEKDAY_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -17,6 +18,17 @@ export default function TrainPage() {
   const [logs, setLogs] = useState<WorkoutLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [viewingLog, setViewingLog] = useState<WorkoutLog | null>(null);
+  const [editForm, setEditForm] = useState({
+    completed: true,
+    durationMin: '',
+    rpe: 5,
+    energyAfter: null as EnergyLevel | null,
+    notes: '',
+  });
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -39,6 +51,42 @@ export default function TrainPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  function openLog(log: WorkoutLog) {
+    setViewingLog(log);
+    setEditForm({
+      completed: log.completed,
+      durationMin: log.durationMin != null ? String(log.durationMin) : '',
+      rpe: log.rpe ?? 5,
+      energyAfter: log.energyAfter ?? null,
+      notes: log.notes ?? '',
+    });
+    setEditError(null);
+  }
+
+  async function saveEdit() {
+    if (!viewingLog) return;
+    setEditSaving(true);
+    setEditError(null);
+    try {
+      await api(`/workouts/${viewingLog.id}`, {
+        method: 'PATCH',
+        body: {
+          completed: editForm.completed,
+          durationMin: editForm.durationMin === '' ? undefined : Number(editForm.durationMin),
+          rpe: editForm.rpe,
+          energyAfter: editForm.energyAfter ?? undefined,
+          notes: editForm.notes.trim() || undefined,
+        },
+      });
+      setViewingLog(null);
+      await load();
+    } catch (e) {
+      setEditError(e instanceof ApiError ? e.message : '保存失败,请重试');
+    } finally {
+      setEditSaving(false);
+    }
+  }
 
   if (loading) return <PageLoading text="正在整理你的训练节奏…" />;
 
@@ -180,34 +228,153 @@ export default function TrainPage() {
         ) : (
           <ul className="mt-2 divide-y divide-line/70">
             {logs.slice(0, 10).map((log) => (
-              <li key={log.id} className="flex items-center gap-3 py-3">
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                    log.completed ? 'bg-sage-soft text-sage' : 'bg-paper-deep text-ink-muted'
-                  }`}
+              <li key={log.id}>
+                <button
+                  type="button"
+                  onClick={() => openLog(log)}
+                  className="flex w-full items-center gap-3 py-3 text-left transition hover:bg-paper/50"
                 >
-                  {parseDate(log.date).getDate()}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-medium text-ink">
-                    {log.templateName ?? '训练打卡'}
-                  </div>
-                  <div className="mt-0.5 text-xs text-ink-muted">
-                    {formatMD(log.date)}
-                    {log.durationMin ? ` · ${log.durationMin} 分钟` : ''}
-                    {log.completed ? '' : ' · 完成了一部分'}
-                  </div>
-                </div>
-                {log.rpe != null && (
-                  <span className="shrink-0 rounded-full bg-paper-deep px-2 py-0.5 text-[11px] font-medium text-ink-soft">
-                    RPE {log.rpe}
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      log.completed ? 'bg-sage-soft text-sage' : 'bg-paper-deep text-ink-muted'
+                    }`}
+                  >
+                    {parseDate(log.date).getDate()}
                   </span>
-                )}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[14px] font-medium text-ink">
+                      {log.templateName ?? '训练打卡'}
+                    </div>
+                    <div className="mt-0.5 text-xs text-ink-muted">
+                      {formatMD(log.date)}
+                      {log.durationMin ? ` · ${log.durationMin} 分钟` : ''}
+                      {log.completed ? '' : ' · 完成了一部分'}
+                    </div>
+                  </div>
+                  {log.rpe != null && (
+                    <span className="shrink-0 rounded-full bg-paper-deep px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+                      RPE {log.rpe}
+                    </span>
+                  )}
+                  <ChevronRight size={16} className="shrink-0 text-ink-muted" />
+                </button>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {/* 训练详情 / 编辑 */}
+      <Sheet
+        open={!!viewingLog}
+        onClose={() => setViewingLog(null)}
+        title={viewingLog ? `${formatMD(viewingLog.date)} 的训练` : '训练详情'}
+        subtitle={viewingLog?.templateName ?? undefined}
+      >
+        {viewingLog && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setEditForm((f) => ({ ...f, completed: true }))}
+                className={`chip justify-center !py-2.5 !text-[14px] ${editForm.completed ? 'chip-on' : ''}`}
+              >
+                完成了全部
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditForm((f) => ({ ...f, completed: false }))}
+                className={`chip justify-center !py-2.5 !text-[14px] ${!editForm.completed ? 'chip-on' : ''}`}
+              >
+                完成了一部分
+              </button>
+            </div>
+
+            <div>
+              <span className="label">
+                训练时长 <span className="font-normal text-ink-muted">(分钟,选填)</span>
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={600}
+                value={editForm.durationMin}
+                placeholder="不填也行"
+                onChange={(e) => setEditForm((f) => ({ ...f, durationMin: e.target.value }))}
+                className="field"
+              />
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <span className="label !mb-0">主观用力感(RPE)</span>
+                <span className="text-[13px] text-ink-soft">
+                  <b className="text-[17px] font-semibold text-ink">{editForm.rpe}</b> / 10 · {rpeLabel(editForm.rpe)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={10}
+                step={1}
+                value={editForm.rpe}
+                onChange={(e) => setEditForm((f) => ({ ...f, rpe: Number(e.target.value) }))}
+                aria-label="主观用力感"
+                className="w-full accent-[var(--color-coral-600)]"
+              />
+            </div>
+
+            <div>
+              <span className="label">训练后精力</span>
+              <div className="flex gap-2">
+                {(
+                  [
+                    ['high', '不错'],
+                    ['medium', '一般'],
+                    ['low', '偏低'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setEditForm((f) => ({ ...f, energyAfter: f.energyAfter === val ? null : val }))}
+                    className={`chip !px-4 !py-2 !text-[14px] ${editForm.energyAfter === val ? 'chip-on' : ''}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="label" htmlFor="edit-notes">
+                备注
+              </label>
+              <textarea
+                id="edit-notes"
+                rows={2}
+                maxLength={500}
+                value={editForm.notes}
+                onChange={(e) => setEditForm((f) => ({ ...f, notes: e.target.value }))}
+                className="field resize-none"
+                placeholder="比如:后半段有点吃力…"
+              />
+            </div>
+
+            {editError && (
+              <p role="alert" className="rounded-2xl bg-coral-50 px-3.5 py-2.5 text-[13px] text-danger">
+                {editError}
+              </p>
+            )}
+
+            <button type="button" className="btn-primary w-full" onClick={saveEdit} disabled={editSaving}>
+              {editSaving && <Loader2 size={17} className="animate-spin" />}
+              保存修改
+            </button>
+          </div>
+        )}
+      </Sheet>
     </div>
   );
 }

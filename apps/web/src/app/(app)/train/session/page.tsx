@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, CheckCircle2, ChevronLeft, Loader2, Minus, Pause, Play, PlayCircle, Plus, Timer } from 'lucide-react';
+import { Check, CheckCircle2, ChevronLeft, Loader2, Pause, Play, PlayCircle, Timer } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { EQUIPMENT_LABELS, intensityTone, rpeLabel } from '@/lib/labels';
 import { tutorialUrl } from '@/lib/tutorial';
@@ -18,7 +18,7 @@ interface TimerState {
 
 interface FormState {
   completed: boolean;
-  durationMin: number;
+  durationMin: number | '';
   rpe: number;
   energyAfter: EnergyLevel | null;
   notes: string;
@@ -41,7 +41,7 @@ export default function SessionPage() {
   const [weights, setWeights] = useState<Record<string, { weight: string; reps: string }>>({});
   const [form, setForm] = useState<FormState>({
     completed: true,
-    durationMin: 20,
+    durationMin: '',
     rpe: 5,
     energyAfter: null,
     notes: '',
@@ -63,7 +63,7 @@ export default function SessionPage() {
           const log = r.workoutLog;
           setForm({
             completed: log.completed,
-            durationMin: log.durationMin ?? r.durationMin,
+            durationMin: log.durationMin ?? '',
             rpe: log.rpe ?? 5,
             energyAfter: log.energyAfter ?? null,
             notes: log.notes ?? '',
@@ -87,7 +87,7 @@ export default function SessionPage() {
           setDone(d);
           setWeights(w);
         } else {
-          setForm((f) => ({ ...f, durationMin: r.durationMin }));
+          // 时长默认留空,用户可选填
         }
       } catch (e) {
         if (alive) setError(e instanceof ApiError ? e.message : '加载失败,请稍后重试');
@@ -150,7 +150,7 @@ export default function SessionPage() {
         body: {
           date: rec.date,
           completed: form.completed,
-          durationMin: form.durationMin,
+          durationMin: form.durationMin === '' ? undefined : form.durationMin,
           rpe: form.rpe,
           energyAfter: form.energyAfter ?? undefined,
           notes: form.notes.trim() || undefined,
@@ -427,42 +427,31 @@ export default function SessionPage() {
               </div>
 
               <div>
-                <span className="label">训练时长</span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label="减少时长"
-                    onClick={() => setForm((f) => ({ ...f, durationMin: Math.max(1, f.durationMin - 5) }))}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink-soft active:scale-95"
-                  >
-                    <Minus size={16} />
-                  </button>
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      max={600}
-                      value={form.durationMin}
-                      onChange={(e) =>
-                        setForm((f) => ({
-                          ...f,
-                          durationMin: Math.max(1, Math.min(600, Math.round(Number(e.target.value) || 1))),
-                        }))
+                <span className="label">
+                  训练时长 <span className="font-normal text-ink-muted">(选填)</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={600}
+                    value={form.durationMin}
+                    placeholder="不填也行"
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '') {
+                        setForm((f) => ({ ...f, durationMin: '' }));
+                        return;
                       }
-                      aria-label="训练时长(分钟)"
-                      className="w-[80px] rounded-xl border border-line bg-white px-2.5 py-2 text-center text-[17px] font-semibold tabular-nums text-ink outline-none focus:border-coral-400"
-                    />
-                    <span className="text-[12px] text-ink-muted">分钟</span>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="增加时长"
-                    onClick={() => setForm((f) => ({ ...f, durationMin: Math.min(300, f.durationMin + 5) }))}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink-soft active:scale-95"
-                  >
-                    <Plus size={16} />
-                  </button>
+                      const v = Math.round(Number(raw));
+                      if (Number.isNaN(v)) return;
+                      setForm((f) => ({ ...f, durationMin: Math.max(1, Math.min(600, v)) }));
+                    }}
+                    aria-label="训练时长(分钟)"
+                    className="w-[150px] rounded-2xl border border-line bg-white px-3 py-2.5 text-center text-[17px] font-semibold tabular-nums text-ink outline-none focus:border-coral-400"
+                  />
+                  <span className="text-[13px] text-ink-muted">分钟</span>
                 </div>
               </div>
 
